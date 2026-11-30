@@ -1,0 +1,285 @@
+{
+  "entities": {
+    "SiteContent": {
+      "title": "SiteContent",
+      "description": "Global editable gym website settings, hero copy, ratings, contact details, and schedule.",
+      "type": "object",
+      "properties": {
+        "businessName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "heroHeadline": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "heroSubheadline": { "type": "string", "minLength": 2, "maxLength": 320 },
+        "googleRating": { "type": "string", "minLength": 1, "maxLength": 16 },
+        "googleReviewCount": { "type": "number" },
+        "closingTimeLabel": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "freeTrialEnabled": { "type": "boolean" },
+        "freeTrialLabel": { "type": "string", "minLength": 0, "maxLength": 120 },
+        "brandStoryHeading": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "brandStoryBody": { "type": "string", "minLength": 10, "maxLength": 1500 },
+        "phone": { "type": "string", "minLength": 5, "maxLength": 32 },
+        "whatsappNumber": { "type": "string", "minLength": 5, "maxLength": 24 },
+        "address": { "type": "string", "minLength": 10, "maxLength": 320 },
+        "plusCode": { "type": "string", "minLength": 4, "maxLength": 120 },
+        "bannerNotice": { "type": "string", "minLength": 0, "maxLength": 240 },
+        "instagramUrl": { "type": "string", "minLength": 0, "maxLength": 300 },
+        "facebookUrl": { "type": "string", "minLength": 0, "maxLength": 300 },
+        "googleReviewsUrl": { "type": "string", "minLength": 0, "maxLength": 400 },
+        "mapsDirectionsUrl": { "type": "string", "minLength": 0, "maxLength": 400 },
+        "openingHours": { "type": "array", "description": "Weekly opening hours list (max 7 items)" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "businessName",
+        "heroHeadline",
+        "heroSubheadline",
+        "googleRating",
+        "googleReviewCount",
+        "closingTimeLabel",
+        "freeTrialEnabled",
+        "brandStoryHeading",
+        "brandStoryBody",
+        "phone",
+        "whatsappNumber",
+        "address",
+        "plusCode",
+        "openingHours",
+        "updatedAt"
+      ]
+    },
+    "FitnessProgram": {
+      "title": "FitnessProgram",
+      "description": "Editable fitness training program category.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "category": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "description": { "type": "string", "minLength": 10, "maxLength": 600 },
+        "benefits": { "type": "array" },
+        "suitableGoals": { "type": "string", "minLength": 2, "maxLength": 240 },
+        "imageUrl": { "type": "string", "minLength": 0, "maxLength": 350000 },
+        "isConfirmed": { "type": "boolean" },
+        "active": { "type": "boolean" },
+        "sortOrder": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "title",
+        "category",
+        "description",
+        "benefits",
+        "suitableGoals",
+        "isConfirmed",
+        "active",
+        "sortOrder",
+        "updatedAt"
+      ]
+    },
+    "TrainerProfile": {
+      "title": "TrainerProfile",
+      "description": "Verified gym trainer profile approved by management.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "role": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "specialization": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "experience": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "bio": { "type": "string", "minLength": 10, "maxLength": 800 },
+        "photoUrl": { "type": "string", "minLength": 0, "maxLength": 350000 },
+        "isApproved": { "type": "boolean" },
+        "sortOrder": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "name",
+        "role",
+        "specialization",
+        "experience",
+        "bio",
+        "isApproved",
+        "sortOrder",
+        "updatedAt"
+      ]
+    },
+    "MembershipPlan": {
+      "title": "MembershipPlan",
+      "description": "Editable membership package and pricing plan.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "duration": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "priceLabel": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "features": { "type": "array" },
+        "benefits": { "type": "array" },
+        "conditions": { "type": "string", "minLength": 0, "maxLength": 400 },
+        "isPopular": { "type": "boolean" },
+        "active": { "type": "boolean" },
+        "sortOrder": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "name",
+        "duration",
+        "priceLabel",
+        "features",
+        "benefits",
+        "conditions",
+        "isPopular",
+        "active",
+        "sortOrder",
+        "updatedAt"
+      ]
+    },
+    "GalleryMedia": {
+      "title": "GalleryMedia",
+      "description": "Gym photo or video showcase asset.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "category": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "mediaType": { "type": "string", "enum": ["image", "video"] },
+        "mediaUrl": { "type": "string", "minLength": 5, "maxLength": 350000 },
+        "caption": { "type": "string", "minLength": 0, "maxLength": 240 },
+        "isDemoMedia": { "type": "boolean" },
+        "sortOrder": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "title",
+        "category",
+        "mediaType",
+        "mediaUrl",
+        "caption",
+        "isDemoMedia",
+        "sortOrder",
+        "updatedAt"
+      ]
+    },
+    "CustomerReview": {
+      "title": "CustomerReview",
+      "description": "Verified customer review or Google review snippet.",
+      "type": "object",
+      "properties": {
+        "authorLabel": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "rating": { "type": "number" },
+        "theme": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "snippet": { "type": "string", "minLength": 5, "maxLength": 600 },
+        "source": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "sortOrder": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "authorLabel",
+        "rating",
+        "theme",
+        "snippet",
+        "source",
+        "sortOrder",
+        "updatedAt"
+      ]
+    },
+    "TransformationStory": {
+      "title": "TransformationStory",
+      "description": "Authentic member-submitted transformation story approved by management.",
+      "type": "object",
+      "properties": {
+        "memberName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "goal": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "timeframe": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "story": { "type": "string", "minLength": 10, "maxLength": 800 },
+        "beforeImageUrl": { "type": "string", "minLength": 0, "maxLength": 350000 },
+        "afterImageUrl": { "type": "string", "minLength": 0, "maxLength": 350000 },
+        "isApproved": { "type": "boolean" },
+        "sortOrder": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "memberName",
+        "goal",
+        "timeframe",
+        "story",
+        "isApproved",
+        "sortOrder",
+        "updatedAt"
+      ]
+    },
+    "VisitEnquiry": {
+      "title": "VisitEnquiry",
+      "description": "Gym visit booking and membership enquiry containing visitor PII.",
+      "type": "object",
+      "properties": {
+        "fullName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "phone": { "type": "string", "minLength": 7, "maxLength": 24, "pattern": "^[0-9+\\-\\s()]{7,24}$" },
+        "email": { "type": "string", "minLength": 0, "maxLength": 120 },
+        "goal": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "preferredDate": { "type": "string", "minLength": 4, "maxLength": 30 },
+        "preferredTime": { "type": "string", "minLength": 2, "maxLength": 30 },
+        "message": { "type": "string", "minLength": 0, "maxLength": 1000 },
+        "source": { "type": "string", "enum": ["visit_form", "program", "membership", "goal_selector"] },
+        "status": { "type": "string", "enum": ["New", "Contacted", "Visit Scheduled", "Converted", "Closed"] },
+        "adminNotes": { "type": "string", "minLength": 0, "maxLength": 1000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "fullName",
+        "phone",
+        "goal",
+        "preferredDate",
+        "preferredTime",
+        "source",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AdminMember": {
+      "title": "AdminMember",
+      "description": "Authorized admin role registry keyed by Firebase UID.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 4, "maxLength": 128 },
+        "email": { "type": "string", "minLength": 5, "maxLength": 160 },
+        "role": { "type": "string", "enum": ["owner", "manager"] },
+        "addedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "role", "addedAt"]
+    }
+  },
+  "firestore": {
+    "/siteContent/{contentId}": {
+      "schema": { "$ref": "#/entities/SiteContent" },
+      "description": "Publicly readable gym configuration and copy; admin-only writes."
+    },
+    "/programs/{programId}": {
+      "schema": { "$ref": "#/entities/FitnessProgram" },
+      "description": "Publicly readable training programs; admin-only writes."
+    },
+    "/trainers/{trainerId}": {
+      "schema": { "$ref": "#/entities/TrainerProfile" },
+      "description": "Publicly readable verified trainer profiles; admin-only writes."
+    },
+    "/membershipPlans/{planId}": {
+      "schema": { "$ref": "#/entities/MembershipPlan" },
+      "description": "Publicly readable membership plans; admin-only writes."
+    },
+    "/gallery/{itemId}": {
+      "schema": { "$ref": "#/entities/GalleryMedia" },
+      "description": "Publicly readable gym showcase gallery items; admin-only writes."
+    },
+    "/reviews/{reviewId}": {
+      "schema": { "$ref": "#/entities/CustomerReview" },
+      "description": "Publicly readable verified Google reviews; admin-only writes."
+    },
+    "/transformations/{storyId}": {
+      "schema": { "$ref": "#/entities/TransformationStory" },
+      "description": "Publicly readable member transformations; admin-only writes."
+    },
+    "/enquiries/{enquiryId}": {
+      "schema": { "$ref": "#/entities/VisitEnquiry" },
+      "description": "Public write-only on create (strictly validated); PII strictly readable/updatable/deletable by admins only."
+    },
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminMember" },
+      "description": "Role-based admin access registry managed by owner/super-admin."
+    }
+  }
+}

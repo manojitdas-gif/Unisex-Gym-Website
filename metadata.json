@@ -1,0 +1,6 @@
+{
+  "name": "MAXX FITNESS UNISEX GYM",
+  "description": "Unisex fitness center in Rajendranagar, Hyderabad offering strength training, conditioning, and professional coaching open until 11 PM.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,145 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --font-display: 'Oswald', sans-serif;
+    --font-sans: 'Manrope', sans-serif;
+    --font-mono: 'JetBrains Mono', monospace;
+    --bg-primary: #090909;
+    --bg-secondary: #171717;
+    --accent-red: #FF3038;
+    --highlight-silver: #C5C5C5;
+    --text-primary: #FFFFFF;
+    --text-muted: #A5A5A5;
+  }
+
+  html {
+    background-color: #090909;
+    color: #FFFFFF;
+    font-family: var(--font-sans);
+    scroll-behavior: auto;
+  }
+
+  body {
+    background-color: #090909;
+    color: #FFFFFF;
+    overflow-x: hidden;
+  }
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-mono-tabular {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.text-balance-head {
+  text-wrap: balance;
+}
+
+/* Custom subtle scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #090909;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #2a2a2a;
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #FF3038;
+}
+
+/* Hairline metallic sheen */
+.metallic-line {
+  background: linear-gradient(90deg, transparent, rgba(197, 197, 197, 0.35), transparent);
+}
+
+.crimson-glow-line {
+  background: linear-gradient(90deg, transparent, #FF3038, transparent);
+}
+
+@keyframes marquee-scroll {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.animate-marquee {
+  animation: marquee-scroll 28s linear infinite;
+  will-change: transform;
+}
+
+.cta-sheen {
+  position: relative;
+  overflow: hidden;
+}
+
+.cta-sheen::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 25%, rgba(255, 255, 255, 0.28) 50%, transparent 75%);
+  transform: translate3d(-120%, 0, 0);
+  transition: transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+  pointer-events: none;
+}
+
+.cta-sheen:hover::after {
+  transform: translate3d(120%, 0, 0);
+}
+
+@keyframes grid-scroll {
+  0% {
+    background-position: 0 0;
+  }
+  100% {
+    background-position: 0 56px;
+  }
+}
+
+@keyframes streak-pan {
+  0% {
+    transform: translate3d(-120px, 0, 0);
+  }
+  100% {
+    transform: translate3d(120px, 0, 0);
+  }
+}
+
+.animate-grid-scroll {
+  animation: grid-scroll 2.8s linear infinite;
+}
+
+.animate-streak-pan {
+  animation: streak-pan 4.5s linear infinite;
+  will-change: transform;
+}
+
+/* Reduced motion compliance */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .animate-marquee,
+  .animate-grid-scroll,
+  .animate-streak-pan {
+    animation: none !important;
+  }
+}

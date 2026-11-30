@@ -1,0 +1,342 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Core identity & validation primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isPrimaryOwner() {
+      return isVerifiedUser() && request.auth.token.email == 'manojitdae@gmail.com';
+    }
+
+    function isAdmin() {
+      return isPrimaryOwner() || (
+        isVerifiedUser() && exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isStringListBounded(listVal, maxLen) {
+      return listVal is list
+        && listVal.size() <= maxLen
+        && (listVal.size() == 0 || (listVal[0] is string && listVal[0].size() <= 200));
+    }
+
+    function isValidSiteContent(data) {
+      return data.keys().hasAll([
+        'businessName', 'heroHeadline', 'heroSubheadline', 'googleRating',
+        'googleReviewCount', 'closingTimeLabel', 'freeTrialEnabled',
+        'brandStoryHeading', 'brandStoryBody', 'phone', 'whatsappNumber',
+        'address', 'plusCode', 'openingHours', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'businessName', 'heroHeadline', 'heroSubheadline', 'googleRating',
+        'googleReviewCount', 'closingTimeLabel', 'freeTrialEnabled', 'freeTrialLabel',
+        'brandStoryHeading', 'brandStoryBody', 'phone', 'whatsappNumber',
+        'address', 'plusCode', 'bannerNotice', 'instagramUrl', 'facebookUrl',
+        'googleReviewsUrl', 'mapsDirectionsUrl', 'openingHours', 'updatedAt'
+      ])
+      && data.businessName is string && data.businessName.size() >= 2 && data.businessName.size() <= 120
+      && data.heroHeadline is string && data.heroHeadline.size() >= 2 && data.heroHeadline.size() <= 160
+      && data.heroSubheadline is string && data.heroSubheadline.size() >= 2 && data.heroSubheadline.size() <= 320
+      && data.googleRating is string && data.googleRating.size() >= 1 && data.googleRating.size() <= 16
+      && data.googleReviewCount is number && data.googleReviewCount >= 0 && data.googleReviewCount <= 1000000
+      && data.closingTimeLabel is string && data.closingTimeLabel.size() >= 2 && data.closingTimeLabel.size() <= 60
+      && data.freeTrialEnabled is bool
+      && (!('freeTrialLabel' in data) || (data.freeTrialLabel is string && data.freeTrialLabel.size() <= 120))
+      && data.brandStoryHeading is string && data.brandStoryHeading.size() >= 2 && data.brandStoryHeading.size() <= 160
+      && data.brandStoryBody is string && data.brandStoryBody.size() >= 10 && data.brandStoryBody.size() <= 1500
+      && data.phone is string && data.phone.size() >= 5 && data.phone.size() <= 32
+      && data.whatsappNumber is string && data.whatsappNumber.size() >= 5 && data.whatsappNumber.size() <= 24
+      && data.address is string && data.address.size() >= 10 && data.address.size() <= 320
+      && data.plusCode is string && data.plusCode.size() >= 4 && data.plusCode.size() <= 120
+      && (!('bannerNotice' in data) || (data.bannerNotice is string && data.bannerNotice.size() <= 240))
+      && (!('instagramUrl' in data) || (data.instagramUrl is string && data.instagramUrl.size() <= 300))
+      && (!('facebookUrl' in data) || (data.facebookUrl is string && data.facebookUrl.size() <= 300))
+      && (!('googleReviewsUrl' in data) || (data.googleReviewsUrl is string && data.googleReviewsUrl.size() <= 400))
+      && (!('mapsDirectionsUrl' in data) || (data.mapsDirectionsUrl is string && data.mapsDirectionsUrl.size() <= 400))
+      && isStringListBounded(data.openingHours, 7)
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidProgram(data) {
+      return data.keys().hasAll([
+        'title', 'category', 'description', 'benefits', 'suitableGoals',
+        'isConfirmed', 'active', 'sortOrder', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'title', 'category', 'description', 'benefits', 'suitableGoals',
+        'imageUrl', 'isConfirmed', 'active', 'sortOrder', 'updatedAt'
+      ])
+      && data.title is string && data.title.size() >= 2 && data.title.size() <= 100
+      && data.category is string && data.category.size() >= 2 && data.category.size() <= 60
+      && data.description is string && data.description.size() >= 10 && data.description.size() <= 600
+      && isStringListBounded(data.benefits, 10)
+      && data.suitableGoals is string && data.suitableGoals.size() >= 2 && data.suitableGoals.size() <= 240
+      && (!('imageUrl' in data) || (data.imageUrl is string && data.imageUrl.size() <= 350000))
+      && data.isConfirmed is bool
+      && data.active is bool
+      && data.sortOrder is number
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidTrainer(data) {
+      return data.keys().hasAll([
+        'name', 'role', 'specialization', 'experience', 'bio',
+        'isApproved', 'sortOrder', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'name', 'role', 'specialization', 'experience', 'bio',
+        'photoUrl', 'isApproved', 'sortOrder', 'updatedAt'
+      ])
+      && data.name is string && data.name.size() >= 2 && data.name.size() <= 100
+      && data.role is string && data.role.size() >= 2 && data.role.size() <= 100
+      && data.specialization is string && data.specialization.size() >= 2 && data.specialization.size() <= 160
+      && data.experience is string && data.experience.size() >= 1 && data.experience.size() <= 100
+      && data.bio is string && data.bio.size() >= 10 && data.bio.size() <= 800
+      && (!('photoUrl' in data) || (data.photoUrl is string && data.photoUrl.size() <= 350000))
+      && data.isApproved is bool
+      && data.sortOrder is number
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidMembershipPlan(data) {
+      return data.keys().hasAll([
+        'name', 'duration', 'priceLabel', 'features', 'benefits',
+        'conditions', 'isPopular', 'active', 'sortOrder', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'name', 'duration', 'priceLabel', 'features', 'benefits',
+        'conditions', 'isPopular', 'active', 'sortOrder', 'updatedAt'
+      ])
+      && data.name is string && data.name.size() >= 2 && data.name.size() <= 100
+      && data.duration is string && data.duration.size() >= 2 && data.duration.size() <= 60
+      && data.priceLabel is string && data.priceLabel.size() >= 2 && data.priceLabel.size() <= 80
+      && isStringListBounded(data.features, 12)
+      && isStringListBounded(data.benefits, 10)
+      && data.conditions is string && data.conditions.size() <= 400
+      && data.isPopular is bool
+      && data.active is bool
+      && data.sortOrder is number
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidGalleryItem(data) {
+      return data.keys().hasAll([
+        'title', 'category', 'mediaType', 'mediaUrl', 'caption',
+        'isDemoMedia', 'sortOrder', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'title', 'category', 'mediaType', 'mediaUrl', 'caption',
+        'isDemoMedia', 'sortOrder', 'updatedAt'
+      ])
+      && data.title is string && data.title.size() >= 2 && data.title.size() <= 120
+      && data.category is string && data.category.size() >= 2 && data.category.size() <= 60
+      && data.mediaType in ['image', 'video']
+      && data.mediaUrl is string && data.mediaUrl.size() >= 5 && data.mediaUrl.size() <= 350000
+      && data.caption is string && data.caption.size() <= 240
+      && data.isDemoMedia is bool
+      && data.sortOrder is number
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidReview(data) {
+      return data.keys().hasAll([
+        'authorLabel', 'rating', 'theme', 'snippet', 'source',
+        'sortOrder', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'authorLabel', 'rating', 'theme', 'snippet', 'source',
+        'sortOrder', 'updatedAt'
+      ])
+      && data.authorLabel is string && data.authorLabel.size() >= 2 && data.authorLabel.size() <= 100
+      && data.rating is number && data.rating >= 1 && data.rating <= 5
+      && data.theme is string && data.theme.size() >= 2 && data.theme.size() <= 100
+      && data.snippet is string && data.snippet.size() >= 5 && data.snippet.size() <= 600
+      && data.source is string && data.source.size() >= 2 && data.source.size() <= 60
+      && data.sortOrder is number
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidTransformation(data) {
+      return data.keys().hasAll([
+        'memberName', 'goal', 'timeframe', 'story', 'isApproved', 'sortOrder', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'memberName', 'goal', 'timeframe', 'story',
+        'beforeImageUrl', 'afterImageUrl', 'isApproved', 'sortOrder', 'updatedAt'
+      ])
+      && data.memberName is string && data.memberName.size() >= 2 && data.memberName.size() <= 100
+      && data.goal is string && data.goal.size() >= 2 && data.goal.size() <= 120
+      && data.timeframe is string && data.timeframe.size() >= 2 && data.timeframe.size() <= 80
+      && data.story is string && data.story.size() >= 10 && data.story.size() <= 800
+      && (!('beforeImageUrl' in data) || (data.beforeImageUrl is string && data.beforeImageUrl.size() <= 350000))
+      && (!('afterImageUrl' in data) || (data.afterImageUrl is string && data.afterImageUrl.size() <= 350000))
+      && data.isApproved is bool
+      && data.sortOrder is number
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidEnquiry(data) {
+      return data.keys().hasAll([
+        'fullName', 'phone', 'goal', 'preferredDate', 'preferredTime',
+        'source', 'status', 'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'fullName', 'phone', 'email', 'goal', 'preferredDate', 'preferredTime',
+        'message', 'source', 'status', 'adminNotes', 'createdAt', 'updatedAt'
+      ])
+      && data.fullName is string && data.fullName.size() >= 2 && data.fullName.size() <= 100
+      && data.phone is string && data.phone.size() >= 7 && data.phone.size() <= 24
+      && data.phone.matches('^[0-9+\\-\\s()]{7,24}$')
+      && (!('email' in data) || (data.email is string && data.email.size() <= 120))
+      && data.goal is string && data.goal.size() >= 2 && data.goal.size() <= 100
+      && data.preferredDate is string && data.preferredDate.size() >= 4 && data.preferredDate.size() <= 30
+      && data.preferredTime is string && data.preferredTime.size() >= 2 && data.preferredTime.size() <= 30
+      && (!('message' in data) || (data.message is string && data.message.size() <= 1000))
+      && data.source in ['visit_form', 'program', 'membership', 'goal_selector']
+      && data.status in ['New', 'Contacted', 'Visit Scheduled', 'Converted', 'Closed']
+      && (!('adminNotes' in data) || (data.adminNotes is string && data.adminNotes.size() <= 1000))
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidAdminMember(data, docUid) {
+      return data.keys().hasAll(['uid', 'email', 'role', 'addedAt'])
+      && data.keys().hasOnly(['uid', 'email', 'role', 'addedAt'])
+      && data.uid is string && data.uid == docUid && data.uid.size() >= 4 && data.uid.size() <= 128
+      && data.email is string && data.email.size() >= 5 && data.email.size() <= 160
+      && data.role in ['owner', 'manager']
+      && data.addedAt is timestamp;
+    }
+
+    // Publicly readable gym content; admin-only write
+    match /siteContent/{contentId} {
+      allow get: if isValidId(contentId);
+      allow list: if true;
+      allow create, update: if isValidId(contentId)
+        && isAdmin()
+        && isValidSiteContent(incoming())
+        && incoming().updatedAt == request.time;
+      allow delete: if isValidId(contentId) && isAdmin();
+    }
+
+    match /programs/{programId} {
+      allow get: if isValidId(programId);
+      allow list: if true;
+      allow create, update: if isValidId(programId)
+        && isAdmin()
+        && isValidProgram(incoming())
+        && incoming().updatedAt == request.time;
+      allow delete: if isValidId(programId) && isAdmin();
+    }
+
+    match /trainers/{trainerId} {
+      allow get: if isValidId(trainerId);
+      allow list: if true;
+      allow create, update: if isValidId(trainerId)
+        && isAdmin()
+        && isValidTrainer(incoming())
+        && incoming().updatedAt == request.time;
+      allow delete: if isValidId(trainerId) && isAdmin();
+    }
+
+    match /membershipPlans/{planId} {
+      allow get: if isValidId(planId);
+      allow list: if true;
+      allow create, update: if isValidId(planId)
+        && isAdmin()
+        && isValidMembershipPlan(incoming())
+        && incoming().updatedAt == request.time;
+      allow delete: if isValidId(planId) && isAdmin();
+    }
+
+    match /gallery/{itemId} {
+      allow get: if isValidId(itemId);
+      allow list: if true;
+      allow create, update: if isValidId(itemId)
+        && isAdmin()
+        && isValidGalleryItem(incoming())
+        && incoming().updatedAt == request.time;
+      allow delete: if isValidId(itemId) && isAdmin();
+    }
+
+    match /reviews/{reviewId} {
+      allow get: if isValidId(reviewId);
+      allow list: if true;
+      allow create, update: if isValidId(reviewId)
+        && isAdmin()
+        && isValidReview(incoming())
+        && incoming().updatedAt == request.time;
+      allow delete: if isValidId(reviewId) && isAdmin();
+    }
+
+    match /transformations/{storyId} {
+      allow get: if isValidId(storyId);
+      allow list: if true;
+      allow create, update: if isValidId(storyId)
+        && isAdmin()
+        && isValidTransformation(incoming())
+        && incoming().updatedAt == request.time;
+      allow delete: if isValidId(storyId) && isAdmin();
+    }
+
+    // Visitor Enquiries: public can ONLY create New enquiries; PII is readable/updatable/deletable ONLY by admins
+    match /enquiries/{enquiryId} {
+      allow get: if isValidId(enquiryId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(enquiryId)
+        && isValidEnquiry(incoming())
+        && incoming().status == 'New'
+        && !('adminNotes' in incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(enquiryId)
+        && isAdmin()
+        && isValidEnquiry(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'adminNotes', 'updatedAt']);
+      allow delete: if isValidId(enquiryId) && isAdmin();
+    }
+
+    // Admin role registry
+    match /admins/{uid} {
+      allow get: if isValidId(uid) && isVerifiedUser() && (request.auth.uid == uid || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isValidId(uid)
+        && isPrimaryOwner()
+        && isValidAdminMember(incoming(), uid)
+        && incoming().addedAt == request.time;
+      allow update: if isValidId(uid)
+        && isPrimaryOwner()
+        && isValidAdminMember(incoming(), uid)
+        && incoming().uid == existing().uid
+        && incoming().addedAt == existing().addedAt;
+      allow delete: if isValidId(uid) && isPrimaryOwner();
+    }
+  }
+}
